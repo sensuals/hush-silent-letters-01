@@ -30,7 +30,47 @@ function freshCurrent(entry) {
     nextSlot: 0,
     wrongs: 0,
     flawless: true,
+    hintTier: 0,
+    hintText: "",
   };
+}
+
+const HINT_COST = 15;
+
+function describeSlot(entry, slotOrder) {
+  const index = entry.s[slotOrder];
+  if (index === 0) return `stands at the very start, before ${entry.w[1]}`;
+  if (index === entry.w.length - 1) return `stands at the very end, after ${entry.w[index - 1]}`;
+  return `stands between ${entry.w[index - 1]} and ${entry.w[index + 1]}`;
+}
+
+// Hints teach instead of telling: first where the silent letter hides,
+// then a narrower tray of tiles. Each tier costs points and the flawless
+// bonus, never a quill.
+export function useHint(state) {
+  if (state.phase !== "playing") return { type: "ignored" };
+  const current = state.current;
+  if ((current.hintTier || 0) >= 2) return { type: "ignored" };
+  current.hintTier = (current.hintTier || 0) + 1;
+  current.flawless = false;
+  state.score = Math.max(0, state.score - HINT_COST);
+  if (current.hintTier === 1) {
+    current.hintText = `Society hint: the next silent letter ${describeSlot(current.entry, current.nextSlot)}.`;
+  } else {
+    const remaining = current.entry.s.slice(current.nextSlot).map((i) => current.entry.w[i]);
+    let decoysKept = 0;
+    for (const tile of current.tiles) {
+      if (tile.used || tile.wrong) continue;
+      if (remaining.includes(tile.letter)) continue;
+      if (decoysKept < 1) {
+        decoysKept += 1;
+        continue;
+      }
+      tile.dimmed = true;
+    }
+    current.hintText = "Society hint: the tray narrows to the letters still in play.";
+  }
+  return { type: "hint", tier: current.hintTier };
 }
 
 export function createEvening(eveningIndex) {

@@ -9,7 +9,7 @@ Some letters refuse to speak. HUSH! is a small, complete word game about the one
 ## How it plays
 
 - **The twist:** every word hides silent letters. You hear the word spoken (a plain respelling is on screen), read its clue, and stamp the missing quiet letters back into the glowing slots before the ink fades.
-- **Feedback on every move:** a right letter stamps in gold with a thud and grows your streak; a wrong one shakes, costs two seconds, and breaks the streak. Three wrong guesses or an empty timer costs a quill. Three quills carry you through an evening of eight words.
+- **Feedback on every move:** a right letter stamps in gold with a thud and grows your streak; a wrong one shakes, costs two seconds, and breaks the streak. Three wrong guesses or an empty timer costs a quill. Three quills carry you through an evening of eight words. Stuck? A Society hint first tells you where the silent letter hides, then narrows the tray — each hint costs 15 points and the flawless bonus, never a quill.
 - **Learn why:** after each word the Society explains the silence — scholars adding the B to DEBT from Latin, Flemish printers giving GHOST its H, Woden losing his D in WEDNESDAY.
 - **Five evenings, five ranks:** Silent K and W first, then GH, P and G, the quiet middles B and T, soft L, H and N, and a finale of S, C, U, D, M and one word with three silences. Finish an evening to earn its rank, from Novice of the Hush to Grand Mute.
 - **115 words**, each with a clue, a spoken respelling, and its own short story of why the letter went quiet.

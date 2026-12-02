@@ -68,12 +68,16 @@ export function renderTiles(state, onTile) {
   for (const tile of state.current.tiles) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = tile.wrong ? "tile wrong" : "tile";
+    button.className = tile.wrong ? "tile wrong" : tile.dimmed ? "tile dimmed" : "tile";
     button.textContent = tile.letter;
-    button.disabled = tile.used || tile.wrong || state.phase !== "playing";
+    button.disabled = tile.used || tile.wrong || tile.dimmed || state.phase !== "playing";
     button.addEventListener("click", () => onTile(tile));
     tray.appendChild(button);
   }
+  el("hint-text").textContent = state.current.hintText || "";
+  const hintButton = el("hint-button");
+  hintButton.disabled = state.phase !== "playing" || state.current.hintTier >= 2;
+  hintButton.textContent = state.current.hintTier >= 2 ? "No hints left" : "Society hint (-15)";
 }
 
 function silentLettersText(entry) {
@@ -82,6 +86,7 @@ function silentLettersText(entry) {
 
 export function renderReveal(state) {
   const panel = el("feedback");
+  el("hint-row").style.display = state.phase === "reveal" ? "none" : "flex";
   if (state.phase !== "reveal") {
     panel.hidden = true;
     return;

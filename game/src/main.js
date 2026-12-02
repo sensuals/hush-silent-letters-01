@@ -1,7 +1,7 @@
 // HUSH! boot and wiring: screens, the countdown, tile and key input,
 // and the walk from Evening One to the Grand Mute.
 
-import { createEvening, guessTile, expireWord, advance } from "./round.js";
+import { createEvening, guessTile, expireWord, advance, useHint } from "./round.js";
 import { createCountdown } from "./timer.js";
 import { attachKeyboard } from "./input.js";
 import { playStamp, playWrong, playWordDone, playWordLost, toggleMute } from "./audio.js";
@@ -69,8 +69,13 @@ function onTile(tile) {
 
 function onLetterKey(letter) {
   if (!state || state.phase !== "playing") return;
-  const tile = state.current.tiles.find((t) => !t.used && !t.wrong && t.letter === letter);
+  const tile = state.current.tiles.find((t) => !t.used && !t.wrong && !t.dimmed && t.letter === letter);
   if (tile) onTile(tile);
+}
+
+function onHint() {
+  if (!state || state.phase !== "playing") return;
+  if (useHint(state).type === "hint") renderAll();
 }
 
 function onContinue() {
@@ -97,15 +102,20 @@ function stageKnight() {
   state.streak = 4;
   state.bestStreak = 6;
   state.quills = 3;
-  state.current = { entry: knight, tiles: buildTiles(knight), nextSlot: 0, wrongs: 0, flawless: true };
+  state.current = { entry: knight, tiles: buildTiles(knight), nextSlot: 0, wrongs: 0, flawless: true, hintTier: 0, hintText: "" };
   showScreen("play");
 }
 
 function stageForScreenshot(name) {
   if (name === "play") {
     stageKnight();
+    const wrongTile = state.current.tiles.find((t) => !["K", "G", "H"].includes(t.letter));
+    guessTile(state, wrongTile, 10);
     const kTile = state.current.tiles.find((t) => t.letter === "K");
     guessTile(state, kTile, 9);
+    useHint(state);
+    state.streak = 4;
+    state.score = 1590;
     renderAll();
     renderTimer(0.62);
   } else if (name === "reveal") {
@@ -140,6 +150,7 @@ function boot() {
   fitStage();
   window.addEventListener("resize", fitStage);
   document.getElementById("start-button").addEventListener("click", () => startEvening(0));
+  document.getElementById("hint-button").addEventListener("click", onHint);
   document.getElementById("next-button").addEventListener("click", onContinue);
   document.getElementById("next-evening-button").addEventListener("click", () => {
     startEvening(state.eveningIndex >= 4 ? 0 : state.eveningIndex + 1);
