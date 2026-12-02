@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUSH! The Silent Letter Society</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <header id="masthead">
+    <div id="brand">
+      <span id="brand-mark">HUSH!</span>
+      <span id="brand-sub">The Silent Letter Society</span>
+    </div>
+    <div id="hud" hidden>
+      <span id="hud-evening"></span>
+      <span id="hud-score"></span>
+      <span id="hud-streak"></span>
+      <span id="hud-quills"></span>
+    </div>
+    <button id="mute-button" type="button" aria-label="Toggle sound">Sound: on</button>
+  </header>
+
+  <section id="screen-title" class="screen">
+    <div id="title-left">
+      <h1>Some letters<br>refuse to speak.</h1>
+      <p id="title-twist">Every word in this game hides letters that make no sound at all. The <b>K</b> in KNIGHT. The <b>B</b> in DEBT. The <b>S</b> in ISLAND. Your job: <b>find the silent letters and stamp them back in</b> before the ink fades.</p>
+      <div id="sample-word" aria-hidden="true">
+        <span class="sample-letter slot-open">?</span><span class="sample-letter">N</span><span class="sample-letter">I</span><span class="sample-letter slot-open">?</span><span class="sample-letter slot-open">?</span><span class="sample-letter">T</span>
+        <span id="sample-note">a knight, missing three quiet letters</span>
+      </div>
+      <button id="start-button" type="button">Begin Evening One</button>
+    </div>
+    <div id="title-right">
+      <div class="panel" id="howto-panel">
+        <h2>How to play</h2>
+        <ol>
+          <li>Read the clue. The word below it is missing its <b>silent letters</b> — the glowing slots.</li>
+          <li><b>Click a letter tile</b> or <b>press its key</b> to stamp it into the next slot.</li>
+          <li>Right letters turn gold. Wrong letters cost time and break your streak. Three quills keep you in the evening.</li>
+          <li>After each word, the Society tells you <b>why</b> the letter went silent. Five evenings, five ranks, one Grand Mute.</li>
+        </ol>
+        <p id="controls-line">Controls: mouse click tiles &middot; keys A&ndash;Z stamp a letter &middot; Enter continues</p>
+      </div>
+      <div class="panel" id="ranks-panel">
+        <h2>The Society ranks</h2>
+        <ul id="rank-ladder">
+          <li><span>Evening One</span><b>Novice of the Hush</b></li>
+          <li><span>Evening Two</span><b>Keeper of Quiet Letters</b></li>
+          <li><span>Evening Three</span><b>Fellow of the Society</b></li>
+          <li><span>Evening Four</span><b>Master of Silence</b></li>
+          <li><span>Evening Five</span><b>Grand Mute</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-play" class="screen" hidden>
+    <div id="timer-track"><div id="timer-fill"></div></div>
+    <div id="word-meta">
+      <span id="word-progress"></span>
+      <span id="word-category"></span>
+    </div>
+    <p id="word-clue"></p>
+    <div id="word-slots"></div>
+    <p id="word-say"></p>
+    <div id="tiles"></div>
+    <div id="feedback" hidden>
+      <p id="feedback-verdict"></p>
+      <p id="feedback-why"></p>
+      <button id="next-button" type="button">Next word</button>
+    </div>
+    <p id="play-hint">Click a tile or press its letter key. Silent slots fill left to right.</p>
+  </section>
+
+  <section id="screen-end" class="screen" hidden>
+    <div id="end-left">
+      <h1 id="end-title"></h1>
+      <p id="end-rank"></p>
+      <p id="end-summary"></p>
+      <div id="end-buttons">
+        <button id="next-evening-button" type="button"></button>
+        <button id="replay-button" type="button">Replay this evening</button>
+      </div>
+    </div>
+    <div class="panel" id="end-right">
+      <h2>Words you hushed</h2>
+      <ul id="mastered-list"></ul>
+    </div>
+  </section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
