@@ -1,7 +1,7 @@
 // HUSH! boot and wiring: screens, the countdown, tile and key input,
 // and the walk from Evening One to the Grand Mute.
 
-import { createEvening, guessTile, expireWord, advance, expectedLetter } from "./round.js";
+import { createEvening, guessTile, expireWord, advance } from "./round.js";
 import { createCountdown } from "./timer.js";
 import { attachKeyboard } from "./input.js";
 import { playStamp, playWrong, playWordDone, playWordLost, toggleMute } from "./audio.js";
@@ -121,9 +121,10 @@ function stageForScreenshot(name) {
     state.score = 2875;
     state.bestStreak = 9;
     state.quills = 2;
-    state.results = state.queue.map((entry, i) => ({
-      entry,
-      mastered: i !== 5,
+    const showcase = ["PSYCHOLOGY", "ISLAND", "MUSCLE", "WEDNESDAY", "CHAMPAGNE", "MNEMONIC", "HANDKERCHIEF", "KNIGHT"];
+    state.results = showcase.map((word, i) => ({
+      entry: WORD_BANK.find((entry) => entry.w === word),
+      mastered: word !== "MNEMONIC",
       flawless: i % 3 === 0,
     }));
     state.phase = "done";
