@@ -11,8 +11,8 @@ Some letters refuse to speak. HUSH! is a small, complete word game about the one
 - **The twist:** every word hides silent letters. You hear the word spoken (a plain respelling is on screen), read its clue, and stamp the missing quiet letters back into the glowing slots before the ink fades.
 - **Feedback on every move:** a right letter stamps in gold with a thud and grows your streak; a wrong one shakes, costs two seconds, and breaks the streak. Three wrong guesses or an empty timer costs a quill. Three quills carry you through an evening of eight words. Stuck? A Society hint first tells you where the silent letter hides, then narrows the tray — each hint costs 15 points and the flawless bonus, never a quill.
 - **Learn why:** after each word the Society explains the silence — scholars adding the B to DEBT from Latin, Flemish printers giving GHOST its H, Woden losing his D in WEDNESDAY.
-- **Five evenings, five ranks:** Silent K and W first, then GH, P and G, the quiet middles B and T, soft L, H and N, and a finale of S, C, U, D, M and one word with three silences. Finish an evening to earn its rank, from Novice of the Hush to Grand Mute.
-- **115 words**, each with a clue, a spoken respelling, and its own short story of why the letter went quiet.
+- **Six evenings, six ranks:** Silent K and W first, then GH, P and G, the quiet middles B and T, soft L, H and N, a fifth evening of S, C, U, D, M ending on KNIGHT and its three silences — and then the Gauntlet: ten words that each hide two silences at once, closing on KNIGHTHOOD. Finish an evening to earn its rank, from Novice of the Hush to Grand Mute. The title screen carries the Society Atlas, all fifteen silent families at a glance, and every reveal tallies how the word's family is faring tonight.
+- **125 words** across fifteen silent families plus the Gauntlet, each with a clue, a spoken respelling, and its own short story of why the letter went quiet.
 
 ## Controls
 
@@ -27,8 +27,8 @@ Serve `game/` with any static file server and open `index.html`, or open the fil
 
 ## Source layout
 
-- `game/src/words.js` — the 115-word bank: silent slots, clues, respellings, stories, and the five evenings
-- `game/src/round.js` — evening rules: scoring, streaks, quills, word outcomes
+- `game/src/words.js` — the 125-word bank: silent slots, clues, respellings, stories, the fifteen families, the Gauntlet, and the six evenings
+- `game/src/round.js` — evening rules: scoring, streaks, quills, hints, per-family tallies, word outcomes
 - `game/src/tiles.js` — letter tiles: the needed letters plus believable decoys
 - `game/src/timer.js` — the fading-ink countdown
 - `game/src/render.js` — HUD, word slots, tiles, reveal card, end screen

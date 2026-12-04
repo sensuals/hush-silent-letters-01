@@ -17,6 +17,7 @@
       <span id="hud-evening"></span>
       <span id="hud-score"></span>
       <span id="hud-streak"></span>
+      <span id="hud-next"></span>
       <span id="hud-quills"></span>
     </div>
     <button id="mute-button" type="button" aria-label="Toggle sound">Sound: on</button>
@@ -24,11 +25,23 @@
 
   <section id="screen-title" class="screen">
     <div id="title-left">
-      <h1>Some letters<br>refuse to speak.</h1>
+      <h1>Some letters refuse to speak.</h1>
       <p id="title-twist">Every word in this game hides letters that make no sound at all. The <b>K</b> in KNIGHT. The <b>B</b> in DEBT. The <b>S</b> in ISLAND. Your job: <b>find the silent letters and stamp them back in</b> before the ink fades.</p>
       <div id="sample-word" aria-hidden="true">
         <span class="sample-letter slot-open">?</span><span class="sample-letter">N</span><span class="sample-letter">I</span><span class="sample-letter slot-open">?</span><span class="sample-letter slot-open">?</span><span class="sample-letter">T</span>
         <span id="sample-note">a knight, missing three quiet letters</span>
+      </div>
+      <p id="depth-line">125 words &middot; 15 silent families &middot; 6 evenings &middot; a why-card for every silence</p>
+      <div class="panel" id="atlas-panel">
+        <h2>The Society Atlas — 15 silent families</h2>
+        <div id="atlas-grid">
+          <span><b>K</b> KNEE</span><span><b>W</b> WRITE</span><span><b>GH</b> NIGHT</span>
+          <span><b>P</b> PSALM</span><span><b>G</b> GNOME</span><span><b>B</b> DEBT</span>
+          <span><b>T</b> CASTLE</span><span><b>L</b> SALMON</span><span><b>H</b> HONEST</span>
+          <span><b>N</b> AUTUMN</span><span><b>S</b> ISLAND</span><span><b>C</b> SCENE</span>
+          <span><b>U</b> GUARD</span><span><b>D</b> WEDNESDAY</span><span><b>M</b> MNEMONIC</span>
+        </div>
+        <p id="atlas-gauntlet">Plus the Gauntlet: words with two silences, ending at KNIGHTHOOD</p>
       </div>
       <button id="start-button" type="button">Begin Evening One</button>
     </div>
@@ -39,7 +52,7 @@
           <li>Read the clue. The word below it is missing its <b>silent letters</b> — the glowing slots.</li>
           <li><b>Click a letter tile</b> or <b>press its key</b> to stamp it into the next slot.</li>
           <li>Right letters turn gold. Wrong letters cost time and break your streak. Three quills keep you in the evening.</li>
-          <li>After each word, the Society tells you <b>why</b> the letter went silent. Five evenings, five ranks, one Grand Mute.</li>
+          <li>After each word, the Society tells you <b>why</b> the letter went silent. Six evenings, six ranks, one Grand Mute.</li>
         </ol>
         <p id="controls-line">Controls: mouse click tiles &middot; keys A&ndash;Z stamp a letter &middot; Enter continues</p>
       </div>
@@ -50,7 +63,8 @@
           <li><span>Evening Two</span><b>Keeper of Quiet Letters</b></li>
           <li><span>Evening Three</span><b>Fellow of the Society</b></li>
           <li><span>Evening Four</span><b>Master of Silence</b></li>
-          <li><span>Evening Five</span><b>Grand Mute</b></li>
+          <li><span>Evening Five</span><b>Warden of the Deep Quiet</b></li>
+          <li><span>Evening Six</span><b>Grand Mute</b></li>
         </ul>
       </div>
     </div>
@@ -73,6 +87,7 @@
     <div id="feedback" hidden>
       <p id="feedback-verdict"></p>
       <p id="feedback-why"></p>
+      <p id="feedback-tally"></p>
       <button id="next-button" type="button">Next word</button>
     </div>
     <p id="play-hint">Click a tile or press its letter key. Silent slots fill left to right.</p>
@@ -83,6 +98,7 @@
       <h1 id="end-title"></h1>
       <p id="end-rank"></p>
       <p id="end-summary"></p>
+      <div id="end-families"></div>
       <div id="end-buttons">
         <button id="next-evening-button" type="button"></button>
         <button id="replay-button" type="button">Replay this evening</button>

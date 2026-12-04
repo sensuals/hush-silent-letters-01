@@ -11,13 +11,18 @@ const TIME_BONUS_PER_SECOND = 5;
 const WRONG_DOCK_SECONDS = 2;
 const STARTING_QUILLS = 3;
 
+// Each late evening ends on its showcase word: KNIGHT closes the fifth,
+// KNIGHTHOOD closes the Gauntlet.
+const FINALES = { 4: "KNIGHT", 5: "KNIGHTHOOD" };
+
 function drawWords(eveningIndex) {
   const evening = EVENINGS[eveningIndex];
   const pool = shuffled(poolForEvening(eveningIndex));
   const drawn = pool.slice(0, evening.words);
-  if (eveningIndex === EVENINGS.length - 1) {
-    const finale = pool.find((entry) => entry.w === "KNIGHT");
-    const withoutFinale = drawn.filter((entry) => entry.w !== "KNIGHT");
+  const finaleWord = FINALES[eveningIndex];
+  if (finaleWord) {
+    const finale = pool.find((entry) => entry.w === finaleWord);
+    const withoutFinale = drawn.filter((entry) => entry.w !== finaleWord);
     return [...withoutFinale.slice(0, evening.words - 1), finale];
   }
   return drawn;
@@ -96,6 +101,12 @@ export function expectedLetter(state) {
   return entry.w[entry.s[nextSlot]];
 }
 
+// What the next correct stamp will earn: the streak grows first, so the
+// HUD can promise the exact points before the player commits.
+export function nextStampPoints(state) {
+  return STAMP_POINTS + Math.min(state.streak, 10) * 10;
+}
+
 export function guessTile(state, tile, secondsLeft) {
   if (state.phase !== "playing" || tile.used) return { type: "ignored" };
   const current = state.current;
@@ -160,11 +171,24 @@ export function eveningSummary(state) {
   const mastered = state.results.filter((r) => r.mastered).length;
   const flawless = state.results.filter((r) => r.flawless).length;
   const completed = state.quills > 0 && state.results.length >= state.queue.length;
+  // Per-family tally: how each silent family fared tonight, in the order
+  // the families first appeared.
+  const byFamily = [];
+  for (const result of state.results) {
+    let row = byFamily.find((f) => f.cat === result.entry.cat);
+    if (!row) {
+      row = { cat: result.entry.cat, mastered: 0, total: 0 };
+      byFamily.push(row);
+    }
+    row.total += 1;
+    if (result.mastered) row.mastered += 1;
+  }
   return {
     mastered,
     flawless,
     total: state.queue.length,
     completed,
     rank: completed ? state.evening.rank : null,
+    byFamily,
   };
 }

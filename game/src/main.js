@@ -6,7 +6,7 @@ import { createCountdown } from "./timer.js";
 import { attachKeyboard } from "./input.js";
 import { playStamp, playWrong, playWordDone, playWordLost, toggleMute } from "./audio.js";
 import { showScreen, renderHud, renderTimer, renderWord, renderTiles, renderReveal, renderEnd } from "./render.js";
-import { WORD_BANK } from "./words.js";
+import { WORD_BANK, EVENINGS } from "./words.js";
 import { buildTiles } from "./tiles.js";
 
 let state = null;
@@ -93,49 +93,49 @@ function onContinue() {
   startCountdown();
 }
 
-function stageKnight() {
-  const knight = WORD_BANK.find((entry) => entry.w === "KNIGHT");
-  state = createEvening(4);
-  state.queue = [knight, ...state.queue.filter((e) => e.w !== "KNIGHT")].slice(0, 8);
+function stageKnighthood() {
+  const knighthood = WORD_BANK.find((entry) => entry.w === "KNIGHTHOOD");
+  state = createEvening(5);
+  state.queue = [knighthood, ...state.queue.filter((e) => e.w !== "KNIGHTHOOD")].slice(0, 8);
   state.wordIndex = 2;
   state.score = 1450;
-  state.streak = 4;
-  state.bestStreak = 6;
+  state.streak = 5;
+  state.bestStreak = 7;
   state.quills = 3;
-  state.current = { entry: knight, tiles: buildTiles(knight), nextSlot: 0, wrongs: 0, flawless: true, hintTier: 0, hintText: "" };
+  state.current = { entry: knighthood, tiles: buildTiles(knighthood), nextSlot: 0, wrongs: 0, flawless: true, hintTier: 0, hintText: "" };
   showScreen("play");
 }
 
 function stageForScreenshot(name) {
   if (name === "play") {
-    stageKnight();
+    stageKnighthood();
     const wrongTile = state.current.tiles.find((t) => !["K", "G", "H"].includes(t.letter));
-    guessTile(state, wrongTile, 10);
+    guessTile(state, wrongTile, 8);
     const kTile = state.current.tiles.find((t) => t.letter === "K");
-    guessTile(state, kTile, 9);
+    guessTile(state, kTile, 7);
     useHint(state);
-    state.streak = 4;
+    state.streak = 5;
     state.score = 1590;
     renderAll();
     renderTimer(0.62);
   } else if (name === "reveal") {
-    stageKnight();
+    stageKnighthood();
     for (const letter of ["K", "G", "H"]) {
       const tile = state.current.tiles.find((t) => !t.used && t.letter === letter);
-      guessTile(state, tile, 7);
+      guessTile(state, tile, 6);
     }
     renderAll();
     renderTimer(0.45);
   } else if (name === "end") {
-    state = createEvening(4);
-    state.score = 2875;
+    state = createEvening(5);
+    state.score = 3125;
     state.bestStreak = 9;
     state.quills = 2;
-    const showcase = ["PSYCHOLOGY", "ISLAND", "MUSCLE", "WEDNESDAY", "CHAMPAGNE", "MNEMONIC", "HANDKERCHIEF", "KNIGHT"];
+    const showcase = ["THOUGHT", "BOUGHT", "CAUGHT", "FLIGHT", "MIDNIGHT", "TWILIGHT", "PSALMIST", "KNIGHTHOOD"];
     state.results = showcase.map((word, i) => ({
       entry: WORD_BANK.find((entry) => entry.w === word),
-      mastered: word !== "MNEMONIC",
-      flawless: i % 3 === 0,
+      mastered: word !== "PSALMIST",
+      flawless: word !== "PSALMIST" && i % 3 === 0,
     }));
     state.phase = "done";
     showScreen("end");
@@ -153,7 +153,7 @@ function boot() {
   document.getElementById("hint-button").addEventListener("click", onHint);
   document.getElementById("next-button").addEventListener("click", onContinue);
   document.getElementById("next-evening-button").addEventListener("click", () => {
-    startEvening(state.eveningIndex >= 4 ? 0 : state.eveningIndex + 1);
+    startEvening(state.eveningIndex >= EVENINGS.length - 1 ? 0 : state.eveningIndex + 1);
   });
   document.getElementById("replay-button").addEventListener("click", () => {
     startEvening(state.eveningIndex);

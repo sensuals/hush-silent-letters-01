@@ -1,7 +1,8 @@
 // Everything the player sees: HUD, the word and its slots, the tiles,
 // the reveal card, and the evening's end screen. Pure drawing from state.
 
-import { eveningSummary } from "./round.js";
+import { eveningSummary, nextStampPoints } from "./round.js";
+import { EVENINGS } from "./words.js";
 
 const el = (id) => document.getElementById(id);
 
@@ -13,9 +14,10 @@ export function showScreen(name) {
 }
 
 export function renderHud(state) {
-  el("hud-evening").innerHTML = `Evening <b>${state.eveningIndex + 1} of 5</b>`;
+  el("hud-evening").innerHTML = `Evening <b>${state.eveningIndex + 1} of ${EVENINGS.length}</b>`;
   el("hud-score").innerHTML = `Score <b>${state.score}</b>`;
-  el("hud-streak").innerHTML = state.streak > 1 ? `Streak <b>&times;${state.streak}</b>` : "";
+  el("hud-streak").innerHTML = `Streak <b>&times;${state.streak}</b>`;
+  el("hud-next").innerHTML = `Next stamp <b>+${nextStampPoints(state)}</b>`;
   const quills = "●".repeat(state.quills) + "○".repeat(Math.max(0, 3 - state.quills));
   el("hud-quills").innerHTML = `Quills <b>${quills}</b>`;
 }
@@ -49,7 +51,8 @@ function slotText(state, letterIndex) {
 export function renderWord(state) {
   const { entry } = state.current;
   el("word-progress").textContent = `Word ${state.wordIndex + 1} of ${state.queue.length}`;
-  el("word-category").textContent = `${entry.cat} — letters that make no sound`;
+  const silences = entry.s.length >= 3 ? " · three silences" : entry.s.length === 2 ? " · two silences" : "";
+  el("word-category").textContent = `${entry.cat} — letters that make no sound${silences}`;
   el("word-clue").textContent = `“${entry.clue}”`;
   el("word-say").innerHTML = `Spoken aloud: <b>${entry.say}</b>`;
   const slots = el("word-slots");
@@ -87,6 +90,7 @@ function silentLettersText(entry) {
 export function renderReveal(state) {
   const panel = el("feedback");
   el("hint-row").style.display = state.phase === "reveal" ? "none" : "flex";
+  el("play-hint").style.display = state.phase === "reveal" ? "none" : "";
   if (state.phase !== "reveal") {
     panel.hidden = true;
     return;
@@ -102,6 +106,9 @@ export function renderReveal(state) {
     el("feedback-verdict").textContent = `The ink faded — the silent letters were ${silentLettersText(entry)}`;
   }
   el("feedback-why").textContent = `Why so quiet? ${entry.why}`;
+  const family = state.results.filter((r) => r.entry.cat === entry.cat);
+  const familyMastered = family.filter((r) => r.mastered).length;
+  el("feedback-tally").textContent = `${entry.cat} tonight: ${familyMastered} of ${family.length} hushed`;
   el("next-button").textContent = state.quills <= 0 || state.wordIndex + 1 >= state.queue.length
     ? "See the evening's end"
     : "Next word";
@@ -117,6 +124,14 @@ export function renderEnd(state) {
     `Score ${state.score}. You hushed ${summary.mastered} of ${summary.total} words` +
     (summary.flawless ? `, ${summary.flawless} of them flawlessly` : "") +
     `. Best streak ${state.bestStreak}.`;
+  const families = el("end-families");
+  families.innerHTML = "";
+  for (const row of summary.byFamily) {
+    const line = document.createElement("p");
+    line.className = "family-row";
+    line.innerHTML = `<b>${row.cat}</b>: ${row.mastered} of ${row.total} hushed`;
+    families.appendChild(line);
+  }
   const list = el("mastered-list");
   list.innerHTML = "";
   for (const result of state.results) {
@@ -126,8 +141,8 @@ export function renderEnd(state) {
       (result.mastered ? (result.flawless ? " · flawless" : " · hushed") : " · missed");
     list.appendChild(item);
   }
-  const isLast = state.eveningIndex >= 4;
+  const isLast = state.eveningIndex >= EVENINGS.length - 1;
   el("next-evening-button").textContent = isLast
     ? "Begin again at Evening One"
-    : `Begin Evening ${["One", "Two", "Three", "Four", "Five"][state.eveningIndex + 1]}`;
+    : `Begin Evening ${["One", "Two", "Three", "Four", "Five", "Six"][state.eveningIndex + 1]}`;
 }

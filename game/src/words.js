@@ -148,17 +148,34 @@ WORD_BANK.push(
   { w: "HANDKERCHIEF", s: [3], cat: "Silent D", clue: "A cloth for wiping your nose", say: "HANG-kur-chif", why: "Hand plus kerchief; the D vanished between N and K in speech." },
   { w: "MNEMONIC", s: [0], cat: "Silent M", clue: "A trick that helps you remember", say: "nih-MON-ik", why: "Greek mnemonikos began with MN; English pronounces only the N." },
 
-  // The finale: three silences in one word.
+  // The finale of the fifth evening: three silences in one word.
   { w: "KNIGHT", s: [0, 3, 4], cat: "Silent K + GH", clue: "Armored fighter of medieval tales", say: "NITE", why: "Old English cniht sounded every letter: K, and a throaty GH like German Nacht. All three fell silent." },
+
+  // The Gauntlet: words carrying two silences at once, the sixth evening's
+  // whole pool. Most are GH words whose throaty sound died; PSALMIST hides
+  // a P and an L, and KNIGHTHOOD closes the game with three.
+  { w: "THOUGHT", s: [4, 5], cat: "Gauntlet", clue: "An idea in your mind", say: "THAWT", why: "Old English thoht sounded the GH as a throaty breath; the sound vanished, the spelling stayed." },
+  { w: "BOUGHT", s: [3, 4], cat: "Gauntlet", clue: "Paid for and took home", say: "BAWT", why: "Old English bohte carried a throaty GH; English kept the letters after the sound died." },
+  { w: "CAUGHT", s: [3, 4], cat: "Gauntlet", clue: "Grabbed hold of, or trapped", say: "KAWT", why: "Reshaped after teach and taught; its GH was spelled in by analogy and never sounded here." },
+  { w: "TAUGHT", s: [3, 4], cat: "Gauntlet", clue: "Showed someone how, in the past", say: "TAWT", why: "Old English tahte sounded the GH; taught keeps the spelling of a sound long gone." },
+  { w: "FLIGHT", s: [3, 4], cat: "Gauntlet", clue: "A journey through the air", say: "FLITE", why: "Old English flyht had a throaty GH, kin to German Flucht; only the letters remain." },
+  { w: "BRIGHT", s: [3, 4], cat: "Gauntlet", clue: "Shining strongly", say: "BRITE", why: "Old English beorht sounded its GH; bright is its quieter modern spelling." },
+  { w: "MIDNIGHT", s: [5, 6], cat: "Gauntlet", clue: "Twelve o'clock at night", say: "MID-nite", why: "Mid plus night: the GH of Old English niht, once a throaty sound, now pure spelling." },
+  { w: "TWILIGHT", s: [5, 6], cat: "Gauntlet", clue: "The soft light just after sunset", say: "TWY-lite", why: "Twi-, meaning half, plus light; its GH echoes Old English leoht, sounded long ago." },
+  { w: "PSALMIST", s: [0, 3], cat: "Gauntlet", clue: "A writer of sacred songs", say: "SAH-mist", why: "Greek psalmos began with PS and its L later fell silent before M: two silences in one word." },
+  { w: "KNIGHTHOOD", s: [0, 3, 4], cat: "Gauntlet", clue: "The rank and code of a knight", say: "NITE-hood", why: "Knight plus hood: Old English cniht sounded K and GH alike; knighthood keeps all three silent letters." },
 );
 
-// The five evenings of the Society, each drawing from its own pools.
+// The six evenings of the Society, each drawing from its own pools.
+// Fifteen silent families fill the first five; the sixth is the Gauntlet,
+// ten words that each hide two silences (and one that hides three).
 export const EVENINGS = [
   { name: "Evening One: First Silence", rank: "Novice of the Hush", cats: ["Silent K", "Silent W"], words: 8, seconds: 16 },
   { name: "Evening Two: Ghosts and Psalms", rank: "Keeper of Quiet Letters", cats: ["Silent GH", "Silent P", "Silent G"], words: 8, seconds: 14 },
   { name: "Evening Three: The Quiet Middle", rank: "Fellow of the Society", cats: ["Silent B", "Silent T"], words: 8, seconds: 13 },
   { name: "Evening Four: Soft Landings", rank: "Master of Silence", cats: ["Silent L", "Silent H", "Silent N"], words: 8, seconds: 12 },
-  { name: "Evening Five: The Grand Mute", rank: "Grand Mute", cats: ["Silent S", "Silent C", "Silent U", "Silent D", "Silent M", "Silent K + GH"], words: 8, seconds: 11 },
+  { name: "Evening Five: Deep Quiet", rank: "Warden of the Deep Quiet", cats: ["Silent S", "Silent C", "Silent U", "Silent D", "Silent M", "Silent K + GH"], words: 8, seconds: 11 },
+  { name: "Evening Six: Grand Mute Gauntlet", rank: "Grand Mute", cats: ["Gauntlet"], words: 8, seconds: 10 },
 ];
 
 export function poolForEvening(eveningIndex) {
