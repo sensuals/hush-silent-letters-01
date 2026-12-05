@@ -1,4 +1,4 @@
-# HUSH! The Silent Letter Society
+# HUSH! The Silent Letter Society — silent letters are weapons
 
 [![make.fun](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 [![make.fun rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/sensuals/hush-silent-letters-01/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
@@ -8,18 +8,17 @@ Some letters refuse to speak. HUSH! is a small, complete word game about the one
 
 ## How it plays
 
-- **The twist:** every word hides silent letters. You hear the word spoken (a plain respelling is on screen), read its clue, and stamp the missing quiet letters back into the glowing slots before the ink fades.
-- **Feedback on every move:** a right letter stamps in gold with a thud and grows your streak; a wrong one shakes, costs two seconds, and breaks the streak. Three wrong guesses or an empty timer costs a quill. Three quills carry you through an evening of eight words. Stuck? A Society hint first tells you where the silent letter hides, then narrows the tray — each hint costs 15 points and the flawless bonus, never a quill.
-- **Learn why:** after each word the Society explains the silence — scholars adding the B to DEBT from Latin, Flemish printers giving GHOST its H, Woden losing his D in WEDNESDAY.
-- **Six evenings, six ranks:** Silent K and W first, then GH, P and G, the quiet middles B and T, soft L, H and N, a fifth evening of S, C, U, D, M ending on KNIGHT and its three silences — and then the Gauntlet: ten words that each hide two silences at once, closing on KNIGHTHOOD. Finish an evening to earn its rank, from Novice of the Hush to Grand Mute. The title screen carries the Society Atlas, all fifteen silent families at a glance, and every reveal tallies how the word's family is faring tonight.
-- **125 words** across fifteen silent families plus the Gauntlet, each with a clue, a spoken respelling, and its own short story of why the letter went quiet.
+- **The twist:** build words from a rack of nine letters. A word hiding a silent letter scores **triple** and **mutes the rival scribe** for four seconds. Silent letters are weapons: hunt them to race faster while your rival stands quiet.
+- **Feedback on every move:** the preview line prices each word before you cast it (letters, length bonus, ×3 silent, streak multiplier), silent letters turn gold in the tray, and every cast lands with a score popup. A rejected word costs 3 seconds and breaks your streak.
+- **The race:** a rival scribe casts on a timer toward the same evening target. First to the target wins the evening; when time runs out, the higher score wins. Three contracts per evening (cast silent words, reach a streak, mute the rival…) pay a +50 Society Seal when all three are done.
+- **Learn why:** after every silent cast, the Society explains the silence — scholars adding the B to DEBT from Latin, Flemish printers giving GHOST its H, Woden losing his D in WEDNESDAY.
+- **Six evenings, six ranks:** targets and rival speed climb from Novice of the Hush to Grand Mute. The title screen carries the Society Atlas, all fifteen silent families at a glance. Racks are dealt around a silent seed word, so a silence is always within reach, and refills keep the table playable.
 
 ## Controls
 
-- **Mouse:** click a letter tile to stamp it into the next silent slot
-- **Keys A–Z:** stamp that letter
-- **Enter:** continue past a reveal
-- **Sound button:** mute or unmute the synthesized stamp, buzz and chimes
+- **Mouse:** click rack tiles to build, click tray tiles to lift them back
+- **Keys A–Z:** place that letter · **Enter:** cast · **Backspace:** lift · **Esc:** clear
+- **Hint (−15):** points at a silent word hiding in the rack · **Sound button:** mute or unmute
 
 ## Run it
 
@@ -27,13 +26,13 @@ Serve `game/` with any static file server and open `index.html`, or open the fil
 
 ## Source layout
 
-- `game/src/words.js` — the 125-word bank: silent slots, clues, respellings, stories, the fifteen families, the Gauntlet, and the six evenings
-- `game/src/round.js` — evening rules: scoring, streaks, quills, hints, per-family tallies, word outcomes
-- `game/src/tiles.js` — letter tiles: the needed letters plus believable decoys
-- `game/src/timer.js` — the fading-ink countdown
-- `game/src/render.js` — HUD, word slots, tiles, reveal card, end screen
-- `game/src/input.js` — keyboard play
-- `game/src/audio.js` — synthesized stamp, buzz and chime sounds
-- `game/src/random.js` — shuffling helpers
-- `game/src/main.js` — boot, screen flow, and wiring
+- `game/src/silent.js` — the silent-letter lexicon: positions, families, why-stories, and the spelling patterns that extend the bonus
+- `game/src/scoring.js` — letter values, length bonus, the silent triple, streak multipliers, the preview line
+- `game/src/rack.js` — rack dealing around silent seeds, refill fairness, the signature index that finds playable words
+- `game/src/rival.js` — the rival scribe's race clock, mute state, and the six evenings
+- `game/src/contracts.js` — the three commissions per evening and the Society Seal
+- `game/src/render.js` — race bars, tiles, contracts, why-card, history
+- `game/src/audio.js` — synthesized stamp, chime and buzz sounds
+- `game/src/main.js` — boot, screen flow, input, and the evening state machine
+- `game/vendor/english-lexicon.js` — vendored English word list (dwyl/english-words, 3–9 letters), the dictionary the game accepts
 - `main.ts` — the hand-in program: copies `game/` and `screenshots/` to the output and writes `dossier.json`

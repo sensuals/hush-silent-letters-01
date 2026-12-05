@@ -1,148 +1,163 @@
-// Everything the player sees: HUD, the word and its slots, the tiles,
-// the reveal card, and the evening's end screen. Pure drawing from state.
+// Rendering: every visible change the game makes goes through here.
+// The renderer reads plain state objects and writes DOM; it owns no
+// rules. Silent letters in the tray are painted gold the moment a
+// word earns the triple, so the twist is visible before the cast.
 
-import { eveningSummary, nextStampPoints } from "./round.js";
-import { EVENINGS } from "./words.js";
+import { LETTER_VALUES, previewText } from "./scoring.js";
+import { FAMILIES, silenceOf } from "./silent.js";
 
-const el = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
 
 export function showScreen(name) {
-  for (const screen of ["title", "play", "end"]) {
-    el(`screen-${screen}`).hidden = screen !== name;
+  for (const s of ["title", "game", "result", "end"]) {
+    $(`screen-${s}`).classList.toggle("hidden", s !== name);
   }
-  el("hud").hidden = name === "title";
 }
 
-export function renderHud(state) {
-  el("hud-evening").innerHTML = `Evening <b>${state.eveningIndex + 1} of ${EVENINGS.length}</b>`;
-  el("hud-score").innerHTML = `Score <b>${state.score}</b>`;
-  el("hud-streak").innerHTML = `Streak <b>&times;${state.streak}</b>`;
-  el("hud-next").innerHTML = `Next stamp <b>+${nextStampPoints(state)}</b>`;
-  const quills = "●".repeat(state.quills) + "○".repeat(Math.max(0, 3 - state.quills));
-  el("hud-quills").innerHTML = `Quills <b>${quills}</b>`;
+export function renderAtlas() {
+  $("atlas").innerHTML = FAMILIES.map((f) => {
+    const [letter] = f.cat.replace("Silent ", "");
+    return `<div><b>${letter}</b> ${f.ex}</div>`;
+  }).join("");
 }
 
-export function renderTimer(fraction) {
-  const fill = el("timer-fill");
-  fill.style.width = `${Math.round(fraction * 100)}%`;
-  fill.classList.toggle("low", fraction < 0.3);
+function tileHtml(letter, extraClass = "") {
+  return `<span class="tile ${extraClass}">${letter}<small>${LETTER_VALUES[letter]}</small></span>`;
 }
 
-function slotClass(state, letterIndex) {
-  const { entry, nextSlot } = state.current;
-  const slotOrder = entry.s.indexOf(letterIndex);
-  if (slotOrder === -1) return "slot";
-  if (state.phase === "reveal") {
-    return state.lastOutcome.mastered ? "slot silent-filled" : "slot silent-revealed";
-  }
-  if (slotOrder < nextSlot) return "slot silent-filled";
-  if (slotOrder === nextSlot) return "slot silent-next";
-  return "slot silent-open";
-}
-
-function slotText(state, letterIndex) {
-  const { entry, nextSlot } = state.current;
-  const slotOrder = entry.s.indexOf(letterIndex);
-  if (slotOrder === -1) return entry.w[letterIndex];
-  if (state.phase === "reveal" || slotOrder < nextSlot) return entry.w[letterIndex];
-  return "?";
-}
-
-export function renderWord(state) {
-  const { entry } = state.current;
-  el("word-progress").textContent = `Word ${state.wordIndex + 1} of ${state.queue.length}`;
-  const silences = entry.s.length >= 3 ? " · three silences" : entry.s.length === 2 ? " · two silences" : "";
-  el("word-category").textContent = `${entry.cat} — letters that make no sound${silences}`;
-  el("word-clue").textContent = `“${entry.clue}”`;
-  el("word-say").innerHTML = `Spoken aloud: <b>${entry.say}</b>`;
-  const slots = el("word-slots");
-  slots.innerHTML = "";
-  [...entry.w].forEach((letter, index) => {
-    const span = document.createElement("span");
-    span.className = slotClass(state, index);
-    span.textContent = slotText(state, index);
-    slots.appendChild(span);
+export function renderTray(state) {
+  const word = state.tray.map((t) => t.letter).join("");
+  const silence = word.length >= 3 ? silenceOf(word) : null;
+  const silentSet = new Set(silence ? silence.positions : []);
+  $("tray").innerHTML = state.tray.length
+    ? state.tray.map((t, i) => tileHtml(t.letter, `clickable${silentSet.has(i) ? " silent" : ""}`)).join("")
+    : `<span style="color:#5a6a96;font-size:14px">click rack tiles or type letters</span>`;
+  [...$("tray").children].forEach((el, i) => {
+    el.addEventListener("click", () => state.onTrayClick(i));
   });
 }
 
-export function renderTiles(state, onTile) {
-  const tray = el("tiles");
-  tray.innerHTML = "";
-  for (const tile of state.current.tiles) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = tile.wrong ? "tile wrong" : tile.dimmed ? "tile dimmed" : "tile";
-    button.textContent = tile.letter;
-    button.disabled = tile.used || tile.wrong || tile.dimmed || state.phase !== "playing";
-    button.addEventListener("click", () => onTile(tile));
-    tray.appendChild(button);
-  }
-  el("hint-text").textContent = state.current.hintText || "";
-  const hintButton = el("hint-button");
-  hintButton.disabled = state.phase !== "playing" || state.current.hintTier >= 2;
-  hintButton.textContent = state.current.hintTier >= 2 ? "No hints left" : "Society hint (-15)";
+export function renderRack(state) {
+  $("rack").innerHTML = state.rack.map((letter, i) => {
+    const echo = state.echo && letter === state.echo && !state.used.has(i) ? " echo" : "";
+    return tileHtml(letter, `${state.used.has(i) ? "used" : "clickable"}${echo}`);
+  }).join("");
+  [...$("rack").children].forEach((el, i) => {
+    el.addEventListener("click", () => state.onRackClick(i));
+  });
 }
 
-function silentLettersText(entry) {
-  return entry.s.map((index) => entry.w[index]).join(", ");
-}
-
-export function renderReveal(state) {
-  const panel = el("feedback");
-  el("hint-row").style.display = state.phase === "reveal" ? "none" : "flex";
-  el("play-hint").style.display = state.phase === "reveal" ? "none" : "";
-  if (state.phase !== "reveal") {
-    panel.hidden = true;
+export function renderEcho(state) {
+  const el = $("echo-banner");
+  if (!state.echo) {
+    el.classList.add("hidden");
     return;
   }
-  const { entry } = state.current;
-  const outcome = state.lastOutcome;
-  panel.hidden = false;
-  if (outcome.mastered && state.current.flawless) {
-    el("feedback-verdict").textContent = `Flawless hush! +${outcome.bonus} bonus`;
-  } else if (outcome.mastered) {
-    el("feedback-verdict").textContent = `Hushed! +${outcome.bonus} bonus`;
-  } else {
-    el("feedback-verdict").textContent = `The ink faded — the silent letters were ${silentLettersText(entry)}`;
-  }
-  el("feedback-why").textContent = `Why so quiet? ${entry.why}`;
-  const family = state.results.filter((r) => r.entry.cat === entry.cat);
-  const familyMastered = family.filter((r) => r.mastered).length;
-  el("feedback-tally").textContent = `${entry.cat} tonight: ${familyMastered} of ${family.length} hushed`;
-  el("next-button").textContent = state.quills <= 0 || state.wordIndex + 1 >= state.queue.length
-    ? "See the evening's end"
-    : "Next word";
+  el.textContent = `ECHO ${state.echo}: your next word containing ${state.echo} scores ×2`;
+  el.classList.remove("hidden");
 }
 
-export function renderEnd(state) {
-  const summary = eveningSummary(state);
-  el("end-title").textContent = summary.completed ? "Evening complete" : "The ink ran dry";
-  el("end-rank").textContent = summary.completed
-    ? `The Society names you: ${summary.rank}`
-    : "The Society keeps your seat warm — try the evening again.";
-  el("end-summary").textContent =
-    `Score ${state.score}. You hushed ${summary.mastered} of ${summary.total} words` +
-    (summary.flawless ? `, ${summary.flawless} of them flawlessly` : "") +
-    `. Best streak ${state.bestStreak}.`;
-  const families = el("end-families");
-  families.innerHTML = "";
-  for (const row of summary.byFamily) {
-    const line = document.createElement("p");
-    line.className = "family-row";
-    line.innerHTML = `<b>${row.cat}</b>: ${row.mastered} of ${row.total} hushed`;
-    families.appendChild(line);
+export function renderPreview(state, scored, valid) {
+  const el = $("preview");
+  if (!scored) {
+    el.textContent = "Build a word from the rack. Silent letters score ×3 and mute the rival.";
+    return;
   }
-  const list = el("mastered-list");
-  list.innerHTML = "";
-  for (const result of state.results) {
-    const item = document.createElement("li");
-    if (!result.mastered) item.className = "missed";
-    item.innerHTML = `<b>${result.entry.w}</b> — silent ${silentLettersText(result.entry)}` +
-      (result.mastered ? (result.flawless ? " · flawless" : " · hushed") : " · missed");
-    list.appendChild(item);
+  if (!valid) {
+    el.innerHTML = `${scored.word} is not in the Society lexicon.`;
+    return;
   }
-  const isLast = state.eveningIndex >= EVENINGS.length - 1;
-  el("next-evening-button").textContent = isLast
-    ? "Begin again at Evening One"
-    : `Begin Evening ${["One", "Two", "Three", "Four", "Five", "Six"][state.eveningIndex + 1]}`;
+  const sil = scored.silence
+    ? ` <span class="silent-tag">SILENT ${scored.silence.cat.replace("Silent ", "")} — rival muted 4s</span>`
+    : "";
+  const echo = scored.echoMultiplier > 1
+    ? ` <span class="silent-tag">ECHO CAUGHT</span>`
+    : "";
+  const breakdown = previewText(scored).replace(` = ${scored.total}`, "");
+  el.innerHTML = `<span class="preview-total">${scored.word} = ${scored.total}</span> <span class="preview-breakdown">${breakdown}</span>${sil}${echo}`;
+}
+
+export function renderFeedback(text, good = false) {
+  const el = $("feedback");
+  el.textContent = text;
+  el.className = `feedback${good ? " good" : ""}`;
+}
+
+export function shakeTray() {
+  const tray = $("tray");
+  tray.classList.remove("shake");
+  void tray.offsetWidth;
+  tray.classList.add("shake");
+}
+
+export function renderRace(state) {
+  const target = state.evening.target;
+  $("you-bar").style.width = `${Math.min(100, (state.score / target) * 100)}%`;
+  $("rival-bar").style.width = `${Math.min(100, (state.rival.score / target) * 100)}%`;
+  $("you-score").textContent = state.score;
+  $("rival-score").textContent = state.rival.score;
+  $("target-label").textContent = target;
+  $("evening-name").textContent = state.evening.name;
+}
+
+export function renderTimer(secondsLeft) {
+  const m = Math.floor(secondsLeft / 60);
+  const s = Math.floor(secondsLeft % 60);
+  const el = $("timer");
+  el.textContent = `${m}:${String(s).padStart(2, "0")}`;
+  el.classList.toggle("low", secondsLeft <= 15);
+}
+
+export function renderRival(state, nowMs) {
+  const muted = nowMs < state.rival.mutedUntil;
+  $("muted-stamp").classList.toggle("hidden", !muted);
+  if (muted) {
+    const left = Math.ceil((state.rival.mutedUntil - nowMs) / 1000);
+    $("rival-last").textContent = `muted — ${left}s left`;
+  } else if (state.rival.lastWord) {
+    $("rival-last").textContent = `cast ${state.rival.lastWord} for +${state.rival.lastGain}`;
+  }
+}
+
+export function renderContracts(contracts) {
+  $("contracts").innerHTML = contracts.map((c) => `
+    <li class="${c.done ? "done" : ""}">
+      <span>${c.done ? "✓" : "○"} ${c.label}</span>
+      <span class="tick">${c.done ? "done" : `${c.progress ?? 0}/${c.goal}`}</span>
+    </li>`).join("");
+}
+
+export function renderStreak(streak) {
+  $("streak-fill").style.width = `${Math.min(100, streak * 20)}%`;
+  const mult = streak >= 5 ? "×3" : streak >= 3 ? "×2" : streak >= 2 ? "×1.5" : "×1";
+  $("streak-label").textContent = streak > 0
+    ? `Streak ${streak} — next clean cast scores ${mult}. A rejected word breaks it.`
+    : "Clean casts build your multiplier: 2 → ×1.5 · 3 → ×2 · 5 → ×3";
+}
+
+export function renderHistory(history) {
+  $("history").innerHTML = history.slice(-8).reverse().map((h) => `
+    <li><span>${h.word}${h.silent ? ` <span class="sil">silent ${h.silent}</span>` : ""}</span><span class="pts">+${h.points}</span></li>`).join("")
+    || `<li style="color:#9fb0d8">No casts yet tonight.</li>`;
+}
+
+export function renderWhy(word, silence) {
+  if (!silence) return;
+  const letters = silence.positions.map((i) => word[i]).join(" and ");
+  $("why-card").innerHTML = `<b>${letters} is silent in ${word}.</b> ${silence.why}`;
+}
+
+export function renderPopup(text) {
+  const el = $("score-popup");
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+
+export function hidePopup() {
+  $("score-popup").classList.add("hidden");
+}
+
+export function renderStats(elId, stats) {
+  $(elId).innerHTML = stats.map(([value, label]) =>
+    `<div class="stat"><b>${value}</b><span>${label}</span></div>`).join("");
 }

@@ -6,7 +6,7 @@
 //
 // What it hands in:
 //   game/         the playable word game, static files only
-//   screenshots/  four renders of the game, cover first by name
+//   screenshots/  four renders of the game, gameplay hero first
 //   dossier.json  buildDossier's canonical description of the two above
 //
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:

@@ -3,113 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HUSH! The Silent Letter Society</title>
+<title>HUSH! The Silent Letter Society — silent letters are weapons</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="stage">
-  <header id="masthead">
-    <div id="brand">
-      <span id="brand-mark">HUSH!</span>
-      <span id="brand-sub">The Silent Letter Society</span>
-    </div>
-    <div id="hud" hidden>
-      <span id="hud-evening"></span>
-      <span id="hud-score"></span>
-      <span id="hud-streak"></span>
-      <span id="hud-next"></span>
-      <span id="hud-quills"></span>
-    </div>
-    <button id="mute-button" type="button" aria-label="Toggle sound">Sound: on</button>
-  </header>
+<div id="app">
 
+  <!-- Title screen: the worked example is the game itself. -->
   <section id="screen-title" class="screen">
-    <div id="title-left">
-      <h1>Some letters refuse to speak.</h1>
-      <p id="title-twist">Every word in this game hides letters that make no sound at all. The <b>K</b> in KNIGHT. The <b>B</b> in DEBT. The <b>S</b> in ISLAND. Your job: <b>find the silent letters and stamp them back in</b> before the ink fades.</p>
-      <div id="sample-word" aria-hidden="true">
-        <span class="sample-letter slot-open">?</span><span class="sample-letter">N</span><span class="sample-letter">I</span><span class="sample-letter slot-open">?</span><span class="sample-letter slot-open">?</span><span class="sample-letter">T</span>
-        <span id="sample-note">a knight, missing three quiet letters</span>
-      </div>
-      <p id="depth-line">125 words &middot; 15 silent families &middot; 6 evenings &middot; a why-card for every silence</p>
-      <div class="panel" id="atlas-panel">
-        <h2>The Society Atlas — 15 silent families</h2>
-        <div id="atlas-grid">
-          <span><b>K</b> KNEE</span><span><b>W</b> WRITE</span><span><b>GH</b> NIGHT</span>
-          <span><b>P</b> PSALM</span><span><b>G</b> GNOME</span><span><b>B</b> DEBT</span>
-          <span><b>T</b> CASTLE</span><span><b>L</b> SALMON</span><span><b>H</b> HONEST</span>
-          <span><b>N</b> AUTUMN</span><span><b>S</b> ISLAND</span><span><b>C</b> SCENE</span>
-          <span><b>U</b> GUARD</span><span><b>D</b> WEDNESDAY</span><span><b>M</b> MNEMONIC</span>
+    <header class="title-head">
+      <div class="logo">HUSH! <span>The Silent Letter Society</span></div>
+      <button id="sound-toggle-title" class="ghost-btn">Sound: on</button>
+    </header>
+    <div class="title-grid">
+      <div class="title-left">
+        <h1>Silent letters are weapons.</h1>
+        <p class="lede">Build words from a rack of nine letters. A word hiding a silent letter
+        scores <strong>triple</strong> and <strong>mutes your rival</strong> for four seconds.
+        First scribe to the evening's target wins the evening.</p>
+        <div class="example" aria-label="Worked example">
+          <div class="example-tray">
+            <span class="tile silent">K</span><span class="tile">N</span><span class="tile">I</span><span class="tile silent">G</span><span class="tile silent">H</span><span class="tile">T</span>
+            <span class="example-badge">×3 SILENT K · GH</span>
+          </div>
+          <p class="example-line">KNIGHT: letters 14 · length +12 · ×3 silent KGH = <strong>78</strong>, the rival is muted, and the K echoes: your next word containing K scores ×2.</p>
+          <p class="example-why">Why is K silent? Old English <em>cniht</em> sounded it. The sound died; the spelling stayed.</p>
         </div>
-        <p id="atlas-gauntlet">Plus the Gauntlet: words with two silences, ending at KNIGHTHOOD</p>
+        <button id="begin-btn" class="primary-btn">Begin Evening One</button>
+        <p class="controls-line">Controls: click tiles or type A–Z · Enter casts · Backspace lifts a tile · Esc clears</p>
       </div>
-      <button id="start-button" type="button">Begin Evening One</button>
-    </div>
-    <div id="title-right">
-      <div class="panel" id="howto-panel">
-        <h2>How to play</h2>
-        <ol>
-          <li>Read the clue. The word below it is missing its <b>silent letters</b> — the glowing slots.</li>
-          <li><b>Click a letter tile</b> or <b>press its key</b> to stamp it into the next slot.</li>
-          <li>Right letters turn gold. Wrong letters cost time and break your streak. Three quills keep you in the evening.</li>
-          <li>After each word, the Society tells you <b>why</b> the letter went silent. Six evenings, six ranks, one Grand Mute.</li>
-        </ol>
-        <p id="controls-line">Controls: mouse click tiles &middot; keys A&ndash;Z stamp a letter &middot; Enter continues</p>
-      </div>
-      <div class="panel" id="ranks-panel">
-        <h2>The Society ranks</h2>
-        <ul id="rank-ladder">
-          <li><span>Evening One</span><b>Novice of the Hush</b></li>
-          <li><span>Evening Two</span><b>Keeper of Quiet Letters</b></li>
-          <li><span>Evening Three</span><b>Fellow of the Society</b></li>
-          <li><span>Evening Four</span><b>Master of Silence</b></li>
-          <li><span>Evening Five</span><b>Warden of the Deep Quiet</b></li>
-          <li><span>Evening Six</span><b>Grand Mute</b></li>
-        </ul>
+      <div class="title-right">
+        <div class="panel">
+          <h2>How to play</h2>
+          <ol class="howto">
+            <li><strong>Build a word</strong> from the nine rack tiles. The preview prices every word before you cast it.</li>
+            <li><strong>Hunt silences, ride the echo.</strong> Words with silent letters (the K in KNIGHT, the B in DEBT) score ×3 and mute the rival scribe for 4 seconds. The silent letter then echoes: your next word containing it scores ×2, so every silence sets up the cast after it.</li>
+            <li><strong>Race the rival</strong> to the evening target. Streaks multiply your score; a rejected word costs 3 seconds and breaks the streak.</li>
+            <li><strong>Finish contracts</strong> for the +50 Society Seal. Six evenings, six ranks, one Grand Mute.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h2>The Society Atlas — 15 silent families</h2>
+          <div id="atlas" class="atlas"></div>
+          <p class="atlas-note">After every silent cast, the Society tells you why the letter went quiet.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="screen-play" class="screen" hidden>
-    <div id="timer-track"><div id="timer-fill"></div></div>
-    <div id="word-meta">
-      <span id="word-progress"></span>
-      <span id="word-category"></span>
-    </div>
-    <p id="word-clue"></p>
-    <div id="word-slots"></div>
-    <p id="word-say"></p>
-    <div id="tiles"></div>
-    <div id="hint-row">
-      <button id="hint-button" type="button">Society hint (-15)</button>
-      <p id="hint-text"></p>
-    </div>
-    <div id="feedback" hidden>
-      <p id="feedback-verdict"></p>
-      <p id="feedback-why"></p>
-      <p id="feedback-tally"></p>
-      <button id="next-button" type="button">Next word</button>
-    </div>
-    <p id="play-hint">Click a tile or press its letter key. Silent slots fill left to right.</p>
-  </section>
+  <!-- Game screen -->
+  <section id="screen-game" class="screen hidden">
+    <header class="game-head">
+      <div class="logo small">HUSH!</div>
+      <div class="evening-label"><span id="evening-name">Evening One</span> · first to <strong id="target-label">180</strong></div>
+      <div class="timer" id="timer">1:50</div>
+      <button id="sound-toggle" class="ghost-btn">Sound: on</button>
+    </header>
 
-  <section id="screen-end" class="screen" hidden>
-    <div id="end-left">
-      <h1 id="end-title"></h1>
-      <p id="end-rank"></p>
-      <p id="end-summary"></p>
-      <div id="end-families"></div>
-      <div id="end-buttons">
-        <button id="next-evening-button" type="button"></button>
-        <button id="replay-button" type="button">Replay this evening</button>
+    <div class="rules-strip">Build words from the rack · silent letters score ×3 and mute the rival · the silent letter echoes ×2 into your next word · first to the target wins</div>
+
+    <div class="race">
+      <div class="race-row">
+        <span class="race-name you">YOU</span>
+        <div class="race-bar"><div id="you-bar" class="race-fill you"></div></div>
+        <span class="race-score" id="you-score">0</span>
+      </div>
+      <div class="race-row">
+        <span class="race-name rival">RIVAL</span>
+        <div class="race-bar"><div id="rival-bar" class="race-fill rival"></div></div>
+        <span class="race-score" id="rival-score">0</span>
       </div>
     </div>
-    <div class="panel" id="end-right">
-      <h2>Words you hushed</h2>
-      <ul id="mastered-list"></ul>
+
+    <div class="game-grid">
+      <aside class="col-left">
+        <div class="panel rival-panel">
+          <div class="rival-avatar">S</div>
+          <div class="rival-info">
+            <div class="rival-name">The Rival Scribe</div>
+            <div class="rival-last" id="rival-last">waiting for the first cast…</div>
+          </div>
+          <div id="muted-stamp" class="muted-stamp hidden">MUTED</div>
+        </div>
+        <div class="panel">
+          <h2>Tonight's contracts <span class="seal-note">all three = +50 Seal</span></h2>
+          <ul id="contracts" class="contracts"></ul>
+        </div>
+        <div class="panel streak-panel">
+          <h2>Streak</h2>
+          <div class="streak-meter"><div id="streak-fill"></div></div>
+          <div class="streak-label" id="streak-label">Clean casts build your multiplier: 2 → ×1.5 · 3 → ×2 · 5 → ×3</div>
+        </div>
+      </aside>
+
+      <main class="col-center">
+        <div id="echo-banner" class="echo-banner hidden"></div>
+        <div class="tray-label">Your word</div>
+        <div id="tray" class="tray"></div>
+        <div id="preview" class="preview">Build a word from the rack. Silent letters score ×3 and mute the rival.</div>
+        <div id="feedback" class="feedback"></div>
+        <div id="rack" class="rack"></div>
+        <div class="actions">
+          <button id="cast-btn" class="primary-btn">Cast word</button>
+          <button id="clear-btn" class="ghost-btn">Clear</button>
+          <button id="shuffle-btn" class="ghost-btn">Shuffle</button>
+          <button id="hint-btn" class="ghost-btn">Hint −15</button>
+        </div>
+        <div id="hint-line" class="hint-line"></div>
+      </main>
+
+      <aside class="col-right">
+        <div id="score-popup" class="score-popup hidden"></div>
+        <div class="panel why-panel">
+          <h2>Why is it silent?</h2>
+          <div id="why-card" class="why-card">Cast a word with a silent letter and the Society will explain the silence here.</div>
+        </div>
+        <div class="panel">
+          <h2>Words cast tonight</h2>
+          <ul id="history" class="history"></ul>
+        </div>
+      </aside>
     </div>
   </section>
-</main>
+
+  <!-- Evening result -->
+  <section id="screen-result" class="screen hidden">
+    <div class="result-card">
+      <div class="result-kicker" id="result-kicker">Evening One</div>
+      <h1 id="result-title">The evening is yours.</h1>
+      <p id="result-line"></p>
+      <div class="result-stats" id="result-stats"></div>
+      <button id="result-btn" class="primary-btn">Next evening</button>
+    </div>
+  </section>
+
+  <!-- Campaign end -->
+  <section id="screen-end" class="screen hidden">
+    <div class="result-card">
+      <div class="result-kicker">The Society convenes</div>
+      <h1>Grand Mute</h1>
+      <p>Six evenings won. Every silence in the Atlas has answered to your stamp:
+      the K of KNIGHT, the B of DEBT, the S that snuck into ISLAND.</p>
+      <div class="result-stats" id="end-stats"></div>
+      <button id="again-btn" class="primary-btn">Play again</button>
+    </div>
+  </section>
+
+</div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
